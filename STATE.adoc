@@ -1,5 +1,29 @@
 = STATE — cross-session log
 
+== 2026-12-01 — Agda source, Cut group (Agda-source session)
+
+* `proofs/agda/Marches/Cut.agda` ports `Cut`, `Crosses`, `past`, the cut
+  lemmas, `trace-split`, the `DiscSys` theorems (module `CompositeCut`:
+  `trace-region` to `composeCut-no-loop`), the two-region interface as a cut
+  crossing (module `TwoRegion`) and the exhibit: twenty-four theorems.
+* Finding: theorems about `compose` take `IsSet` of the region index (R5),
+  and the four prefix-closure theorems also take that cut membership is a
+  proposition. Lean's `Prop` gives it by definition (`pirr := rfl`, no
+  axioms); `composeCut` needs it for its region index to be a set, and
+  `composeCut_trace_reflect_of` for its empty-trace case. Owner ruling
+  2026-12-01: reconcile under R5 widened to propositions. `Prelude` gains
+  list membership, `++`, `map`, `IsProp`, `isProp→isSet`, `Σ-set` and a
+  universe-polymorphic `Σ`.
+* New fixtures: `SelfLoopCrossing.agda` is refused where `edge-crosses-past`
+  asks for an acyclicity proof (with one assumed, the file proves `⊥`), and
+  `PropCut.agda` is refused with `hp != hq` (`IsProp` is load-bearing).
+* Lean unchanged: the twenty-four theorems, `restrict` and `composeCut`
+  report no axioms (at `b12e730`). Agda receipt at `7914c39`: PASS, inputs
+  `80bed96…`, fourteen modules, thirteen fixture refusals. The `9b82d4b`
+  echo on `main` (`b12e730`) is checked. The census is `PWG-2i` 103 and
+  `ungraded` 112 of 215.
+* Next group: `Provenance`.
+
 == 2026-11-24 — Agda source, Reassembly group (Agda-source session)
 
 * `proofs/agda/Marches/Reassembly.agda` ports `Discipline`, `Trace`,
