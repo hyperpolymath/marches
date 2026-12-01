@@ -27,8 +27,9 @@ group in ROADMAP order. A group with no Agda proof yet stays `OPEN`.
 
 == Grades
 
-The 103 theorems of the Kernel, Compose, Gao–Rexford, GRTrace, Digraph,
-GRHierarchy, BadGadget, Freewheel, Tropical, Reassembly and Cut groups are *`PWG-2i`*. The Agda leg is `PROVEN` under the §2.1 invocation, which is `PWG-3`. The Lean leg
+The 124 theorems of the Kernel, Compose, Gao–Rexford, GRTrace, Digraph,
+GRHierarchy, BadGadget, Freewheel, Tropical, Reassembly, Cut and Provenance
+groups are *`PWG-2i`*. The Agda leg is `PROVEN` under the §2.1 invocation, which is `PWG-3`. The Lean leg
 is `PROVEN` with no axioms, and its statements are `RECONCILED` with the Agda ones in
 `docs/agda-lean-correspondence.adoc`. Their Rocq leg is `OPEN`, so they still
 owe §2's second recheck (§8.4: a grade is not a discharge). Every other theorem
@@ -38,11 +39,14 @@ the Agda statement, which also takes `IsSet` of the region index; the Lean
 theorem implies it (residual R5, owner ruling 2026-11-24). So are Cut's theorems
 about `compose`; its four prefix-closure theorems also take that cut
 membership is a proposition, which Lean's `Prop` gives by definition (R5
-widened, owner ruling 2026-12-01).
+widened, owner ruling 2026-12-01). Provenance's two DAG theorems carry the same
+hypotheses; for `carried_to_cross_in_past` the cut is `past r`, so its Agda
+statement covers only DAGs where membership of `↓r` is a proposition
+(`docs/agda-lean-correspondence.adoc`, "R5 on the principal cut").
 
 Grade census (§8.4), denominator 215 theorems in the `Marches` namespace:
-`PWG-1` 0, `PWG-2ii` 0, `PWG-2i` 103, `PWG-3` 0, `ungraded` 112. None of the
-103 rests on an axiom. The denominator was 211 until 2026-11-23. Writing
+`PWG-1` 0, `PWG-2ii` 0, `PWG-2i` 124, `PWG-3` 0, `ungraded` 91. None of the
+124 rests on an axiom. The denominator was 211 until 2026-11-23. Writing
 `GR.gext` out in full added four equation lemmas that Lean generates
 (`gext.eq_9` to `gext.eq_12`), and nothing else changed. The 235 definitions in the same namespace are not proof obligations and are not
 counted; the axiom census below covers both kinds.
@@ -54,8 +58,8 @@ counted; the axiom census below covers both kinds.
 |Agda (source)
 |`source` (`proofs/agda`)
 |`PROVEN` for the Kernel, Compose, Gao–Rexford, GRTrace, Digraph,
-GRHierarchy, BadGadget, Freewheel, Tropical, Reassembly and Cut groups
-(receipt below);
+GRHierarchy, BadGadget, Freewheel, Tropical, Reassembly, Cut and Provenance
+groups (receipt below);
 `OPEN` for every other group
 |—
 
@@ -64,8 +68,8 @@ GRHierarchy, BadGadget, Freewheel, Tropical, Reassembly and Cut groups
 transported)
 |`PROVEN` or `PROVEN-WITH-AXIOMS`, per group below
 |`RECONCILED` for the Kernel, Compose, Gao–Rexford, GRTrace, Digraph,
-GRHierarchy, BadGadget, Freewheel, Tropical, Reassembly and Cut groups
-(`docs/agda-lean-correspondence.adoc`);
+GRHierarchy, BadGadget, Freewheel, Tropical, Reassembly, Cut and Provenance
+groups (`docs/agda-lean-correspondence.adoc`);
 for every other group, target-only evidence (§3) with no Agda statement to
 compare against
 
@@ -247,6 +251,17 @@ On 2026-12-01 at `b12e730` (the same tree) it also reports none for:
   `trace_stays_in_B` and `trace_cross_crosses_cut`, and in `CutExhibit` `e₀`
   and `trace₀`.
 
+On 2026-12-01 at `4f21fb6` (the same tree) it also reports none for:
+
+* Provenance: `Grade.accum_nil`, `accum_cons`, `accum_singleton`,
+  `accum_append`, `accum_map`; in `TropicalGrade` `carried_nil`,
+  `carried_cons`, `carried_append`, `run_eq_seq_carried`,
+  `carried_cons_ne_one`, `no_return_of_carried`; `trace_from_B`,
+  `trace_cross_shape`, `trace_cross_lands`; `DiscSys.carried_in_cut`,
+  `DiscSys.carried_to_cross_in_past`; and in `ProvenanceExhibit`
+  `id_carries`, `zero_forgets`, `zero_fibre_distinguishes`, `collapse₀` and
+  `collapse₁`.
+
 *Lineage.* Two earlier Lean receipts are superseded. The one taken
 2026-11-23 at `ddf94c3` (tree `d8f44e9`) had 15 theorems on `propext`.
 `GRTrace.valley_free_iff_gwalk` then rewrote with an `Iff`, which goes
@@ -348,9 +363,11 @@ is a proposition)
 |Provenance (`Provenance`)
 |`accum_append`, `run_eq_seq_carried`, `carried_cons_ne_one`,
 `no_return_of_carried`, `trace_cross_shape`, `carried_in_cut`,
-`carried_to_cross_in_past`
-|`PROVEN`
-|`OPEN`
+`carried_to_cross_in_past`, with fourteen lemmas and exhibits (21 theorems)
+|`PROVEN`, `RECONCILED` (R5: the two DAG theorems take `IsSet` of the region
+index and that cut membership is a proposition, for `past r` in
+`carried_to_cross_in_past`)
+|`PROVEN`: `PWG-2i`
 
 |Tropical adapter (`TropicalAdapter`, imports tropical-types)
 |`pathCost_eq_accum`, `pathCost_append_via_accum`, `carried_floor`
@@ -370,7 +387,7 @@ import, checked by `lake build`, but it inherits the same `OPEN` Agda status.
 Owner decision 2026-11-09: record the gap here now; the Agda port is the
 next body of work. Progress: Kernel and Compose groups done 2026-11-16, Gao–Rexford, GRTrace, Digraph,
 GRHierarchy, BadGadget, Freewheel and Tropical 2026-11-23, Reassembly
-2026-11-24, Cut 2026-12-01 (steps 1 and 2).
+2026-11-24, Cut and Provenance 2026-12-01 (steps 1 and 2).
 
 . *Agda source.* Port the groups above to Agda in this repository
 (`--safe --without-K`, no postulates, the §2.1 canonical invocation), group
