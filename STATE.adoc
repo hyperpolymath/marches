@@ -21,8 +21,12 @@
   `5c658eb…`, fifteen modules, fifteen fixture refusals. The `7914c39` echo
   on `main` (`4f21fb6`) is checked. The census is `PWG-2i` 124 and
   `ungraded` 91 of 215.
-* Next group: `TropicalAdapter`, which relies on `propext` and `Quot.sound`
-  through tropical-types and needs a ruling on Lean's built-in axioms.
+* `TropicalAdapter`, the last group, imports tropical-types'
+  `TropicalAdapterPath`, which has no Agda. Owner ruling 2026-12-01: port
+  upstream first. Proposal filed as hyperpolymath/tropical-types#70; the
+  group stays `OPEN` here until it lands. With that, marches' Agda port of
+  its own content is complete (124 of 215 theorems `PWG-2i`; the rest are
+  Lean's generated lemmas, structure fields and the adapter's five).
 
 == 2026-12-01 — Agda source, Cut group (Agda-source session)
 

@@ -379,7 +379,8 @@ index and that cut membership is a proposition, for `past r` in
 (`propext`, `Quot.sound`); `bottleneck`, `bottleneck_carries_unit`
 (`propext`); every axiom inherited from the upstream lemma used
 |`PROVEN-WITH-AXIOMS`
-|`OPEN`
+|`OPEN`: waits on an Agda source of `TropicalAdapterPath` in tropical-types
+(owner ruling 2026-12-01, port upstream first; hyperpolymath/tropical-types#70)
 |===
 
 Stated hypotheses stay `ASSUMED` whatever the legs: `Marches.Acyclic` for

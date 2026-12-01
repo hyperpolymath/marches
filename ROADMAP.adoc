@@ -160,7 +160,8 @@ covers only DAGs where membership of `↓r` is a proposition)
 
 |Tropical adapter (`TropicalAdapter`)
 |—
-|next
+|blocked: waits on an Agda source of `TropicalAdapterPath` in tropical-types
+(owner ruling 2026-12-01, port upstream first; hyperpolymath/tropical-types#70)
 |===
 
 After all groups: the machine-readable proof receipt
