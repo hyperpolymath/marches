@@ -77,10 +77,8 @@ compare against
 
 == Agda leg receipt
 
-Taken 2026-11-24 at `9b82d4bda5fe33229ff05915c7fe9df7cdca90ae`, after the
-Reassembly group and its `CyclicRegions` and `ReflexiveRegion` fixtures
-were added and `CyclicRegions` was made to exercise `compose` (the run at
-`ef61a32` predates that; the inputs are the same), with `scripts/check-agda.sh` (cold: no interface
+Taken 2026-12-01 at `7914c3927e45f18debada21a61c5abb9eff047f1`, after the
+Cut group and its `SelfLoopCrossing` and `PropCut` fixtures were added, with `scripts/check-agda.sh` (cold: no interface
 files are read). Checker: Agda `2.7.0.1`, the release archive accepted at
 SHA-256 `975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a`
 (`scripts/setup-agda.sh`). There is no standard library or other Agda
@@ -88,8 +86,8 @@ library. The same script runs in CI as the `agda` job of `ci.yml`.
 
 ----
 $ agda --safe --without-K --cubical-compatible --no-libraries --ignore-interfaces -i proofs/agda proofs/agda/All.agda
-import cone: Agda.Builtin.Bool Agda.Builtin.Equality Agda.Builtin.List Agda.Builtin.Nat Agda.Primitive All Marches.BadGadget Marches.Basic Marches.Compose Marches.Digraph Marches.Freewheel Marches.GRHierarchy Marches.GRTrace Marches.GaoRexford Marches.Kernel Marches.Prelude Marches.Reassembly Marches.Tropical
-postulate scan: 13 files, 0 postulate(s)
+import cone: Agda.Builtin.Bool Agda.Builtin.Equality Agda.Builtin.List Agda.Builtin.Nat Agda.Primitive All Marches.BadGadget Marches.Basic Marches.Compose Marches.Cut Marches.Digraph Marches.Freewheel Marches.GRHierarchy Marches.GRTrace Marches.GaoRexford Marches.Kernel Marches.Prelude Marches.Reassembly Marches.Tropical
+postulate scan: 14 files, 0 postulate(s)
 prover-supplied: Agda.Primitive postulates exactly Level _⊔_ lsuc lzero, each bound by its BUILTIN pragma; no other postulate
 [PASS] postulate scan: cone clean, both controls behave
 [PASS] refused as expected: a postulate, by the command-line --safe
@@ -97,27 +95,30 @@ prover-supplied: Agda.Primitive postulates exactly Level _⊔_ lsuc lzero, each 
 [PASS] refused as expected: tests/reject-agda/CyclicRegions.agda (→ Discipline !=< Discipline)
 [PASS] refused as expected: tests/reject-agda/DisagreeAccepted.agda (are valid: refl)
 [PASS] refused as expected: tests/reject-agda/FreewheelReturns.agda (should be empty)
+[PASS] refused as expected: tests/reject-agda/PropCut.agda (hp != hq)
 [PASS] refused as expected: tests/reject-agda/ReflexiveRegion.agda (Cannot eliminate reflexive equation r = r of type DiscSys.R S because K has been disabled)
+[PASS] refused as expected: tests/reject-agda/SelfLoopCrossing.agda (⊤ !=< (v : ⊤) → ¬ RPath loop v v)
 [PASS] refused as expected: tests/reject-agda/SelfLoopReturns.agda (custCust)
 [PASS] refused as expected: tests/reject-agda/UsesK.agda (because K has been disabled)
 [PASS] refused as expected: tests/reject-agda/ValleySurvives.agda (bot != p)
 [PASS] refused as expected: tests/reject-agda/ValleyWord.agda (c != p)
 [PASS] refused as expected: tests/reject-agda/ZeroWeight.agda (1 != 0 of type ℕ)
 inputs-manifest:
-  87aa0414b40b174c0691103f8a9ff5739542850b5fff4b9274d6f4801b714427  proofs/agda/All.agda
+  f9514cbcae0da2924658fc5ddb289e4bfcadd754b5fe65b7c5c975b91c47270f  proofs/agda/All.agda
   057d855b0c65d7ae0bb029f7189634468536d6a9630c2c2e6c26a16ee74dac86  proofs/agda/Marches/BadGadget.agda
   6d11fd6646fe9c4e974f2ad86a0c273f071f4a4502dead8535b31a7a2e57ce96  proofs/agda/Marches/Basic.agda
   dcd484ce3576e629028b64cd1ce00cc0fe8c11080a9154b5e8f7a2eb07225184  proofs/agda/Marches/Compose.agda
+  3ca46909a2e087aa572ffd4ab40ca855cab9a6bd44f331d00d73fb6903526472  proofs/agda/Marches/Cut.agda
   af305046bf89df3a759d99a217db38c0e87d2c3d4f60fafd6f175d606b1dff06  proofs/agda/Marches/Digraph.agda
   42117f2f5e7320e0bf016163d9a13cf2ffaa1bed74d7fcd7b4ed5562c3220a95  proofs/agda/Marches/Freewheel.agda
   ed6636cb365fa070503df2f95c499cd0f382ef7369f3090fb097dd6a589c9b4a  proofs/agda/Marches/GRHierarchy.agda
   eb876dfa0ef8fb87eb8d351bab7b59c7fd266d9524311337f5ac5ce9901758a6  proofs/agda/Marches/GRTrace.agda
   cf50cf0a880e5679bcdfe27e7644ac7988c6e58f94d1685ab26fdaa892f737e5  proofs/agda/Marches/GaoRexford.agda
   19980896daff2a787ef2b91f584e7d3568d80316f6bc31c2454de7b609bb663b  proofs/agda/Marches/Kernel.agda
-  57fc27d145bea717f169769579d3615b59c0dc7ea13744287051da5343e147fd  proofs/agda/Marches/Prelude.agda
+  2b9f577539fae534863d3d85ef6261eee867bac50c77571f3bd9236ee9fe737a  proofs/agda/Marches/Prelude.agda
   80ba55c5417826391c7d82e6cc139e1389ddc656078ff3eeccc227598a95d07b  proofs/agda/Marches/Reassembly.agda
   ea5f26fa511efc40642ec7a4c0b7fd61e438d13675c6c93615df054cf19ba2ca  proofs/agda/Marches/Tropical.agda
-inputs-sha256: 8d8173211fcb1eefecb9a9c4706f4031f0fbc24d3e333c26921ff8b835cc10df
+inputs-sha256: 80bed967cbce97844e2cd6bca9dc016af02ca5988851088fefb77cff74b240b5
 [check-agda] OK
 ----
 
@@ -127,7 +128,8 @@ gives the same value. Axioms: none. The trusted base is the four
 `Agda.Primitive` primitives named above. The log also carries Agda's
 `UnsupportedIndexedMatch` warnings for `ctrans`, `cirrefl`,
 `trace-worsens` (in Compose and in Reassembly), `c-btrans`, `c-birrefl-≡`,
-`no-foreign-local`, `bool-set`, `gr-inflationary`, `gtrace-p-downhill`,
+`no-foreign-local`, `bool-set`, Cut's `trace-split`, `trace-split₂`,
+`cross-step-regions`, `trace-inside` and `cross-crosses-aSide`, `gr-inflationary`, `gtrace-p-downhill`,
 `gtrace-r-downhill`, `gtrace-valley-free` and several GRHierarchy
 lemmas (`trace-c-path`, `trace-p-path` and others). They concern computation under Cubical transports, not the
 statements (residual R4 in `docs/agda-lean-correspondence.adoc`).
@@ -143,13 +145,14 @@ files gave the same digest (an echo):
 * `c328566`, with Digraph and GRHierarchy, `3b2fa04…`; on `main` as `eeca7a3`.
 * `f601be6`, with BadGadget and Freewheel, `b297166…`; on `main` as `214e177`.
 * `2fb9a27`, with Tropical, `98c3d4e…`; on `main` as `6dabb73`.
+* `9b82d4b`, with Reassembly, `8d81732…`; on `main` as `b12e730`.
 
 *Scope of this receipt.* It is a local run at the commit named. CI runs the
 same gate on every commit and prints the same fields, but no job yet
 records them. The machine-readable proof receipt of §8.5.1
 (`verification/receipts/*_praxis.deed`, read by `deed_lint.js`) is `OPEN`.
 Until it exists, the grades here are derived by hand from these records,
-and none of them is `PWG-1`. A squash merge will replace `9b82d4b` on
+and none of them is `PWG-1`. A squash merge will replace `7914c39` on
 `main`. The receipt still describes the merge commit while its input files
 are unchanged there: an echo
 (§8.5.2) with an `inputs-sha256` witness, to be written into the
