@@ -1018,7 +1018,7 @@ exhibit.
 
 |`trace-cross-crosses-cut₂`
 |`trace_cross_crosses_cut`
-|`.cross ∈ ls → aSide.Crosses false true ∧ aSide.mem p.region ∧ ¬ aSide.mem q.region`
+|`Trace A B I p ls q → .cross ∈ ls → aSide.Crosses false true ∧ aSide.mem p.region ∧ ¬ aSide.mem q.region`
 
 |`CutExhibit.e₀`
 |`CutExhibit.e₀`
