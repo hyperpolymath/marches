@@ -26,7 +26,8 @@
   upstream first. Proposal filed as hyperpolymath/tropical-types#70; the
   group stays `OPEN` here until it lands. With that, marches' Agda port of
   its own content is complete (124 of 215 theorems `PWG-2i`; the rest are
-  Lean's generated lemmas, structure fields and the adapter's five).
+  Lean's generated lemmas, structure-field projections and the adapter's four
+  theorems; `bottleneck` is a definition).
 
 == 2026-12-01 — Agda source, Cut group (Agda-source session)
 
