@@ -146,6 +146,13 @@ CI; `docs/agda-lean-correspondence.adoc`
 the region index in Agda, residual R5, owner ruling 2026-11-24)
 
 |Cuts (`Cut`)
+|`proofs/agda/Marches/Cut.agda`; `tests/reject-agda/SelfLoopCrossing.agda`,
+`PropCut.agda`
+|met 2026-12-01 (`PWG-2i`; theorems about `compose` take `IsSet` of the
+region index, and the prefix-closure theorems that cut membership is a
+proposition: R5, owner rulings 2026-11-24 and 2026-12-01)
+
+|Provenance (`Provenance`)
 |—
 |next
 |===
