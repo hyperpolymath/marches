@@ -1072,3 +1072,163 @@ prefix-closure as Lean does, with `nil`, for two membership proofs `hp` and
 `hq` of one region, given `IsSet` of the restricted index but not `hprop`.
 The gate requires Agda to refuse it (`hp != hq`). So the `hprop` hypothesis
 is not decoration.
+
+== Provenance group (`Provenance`)
+
+State: `RECONCILED`, 2026-12-01, under R5 as widened for the Cut group
+(owner ruling 2026-12-01). Residuals R1–R5 apply. R4 applies to
+`trace-from-B`, `trace-cross-shape` and a `with` clause of
+`carried-to-cross-in-past`.
+
+Lean adds to its namespace `TropicalGrade`, which the Tropical group
+defines. An Agda module of another file cannot be extended, so these are in
+module `TropicalProvenance`, which uses `TropicalGrade.seq`, `one` and
+`seq-unitl`. Lean's `Interface.fibre` and `Interface.carried` are in module
+`InterfaceFibre`, and its `DiscSys` theorems of this file in module
+`ProvenanceCut S`. `Grade` is a record in Agda, as in Lean, and its fields
+are read as `Grade.seq g` and so on.
+
+=== Definitions
+
+[cols="2,2,3",options="header"]
+|===
+|Agda (`proofs/agda/Marches/Provenance.agda`) |Lean (`Marches/Provenance.lean`) |Comparison
+
+|`Grade`, a record in `Set₁`: `G`, `seq`, `one`, `seq-assoc`, `seq-unitl`,
+`seq-unitr`
+|`Grade`, a structure with the same six fields
+|The same fields. The three laws are equations (R2).
+
+|`accum g cost`
+|`Grade.accum g cost`
+|The same two equations: `𝟙` for `[]`, `cost l ⊗ accum ls` for `l :: ls`.
+
+|`TropicalProvenance.grade`
+|`TropicalGrade.grade`
+|`ℕ`, `seq`, `one`, with `+-assoc` for Lean's `Nat.add_assoc` (the same
+statement over the same `+`), `seq-unitl`, and the right unit by `refl`
+(`Nat.add_zero` holds by definition).
+
+|`TropicalProvenance.cost`, `carried`
+|`TropicalGrade.cost`, `carried`
+|`cost w = w + 1`; `carried = accum grade cost`.
+
+|`InterfaceFibre.fibre I y = Σ (Carrier A) λ x → τ I x ≡ y`
+|`Interface.fibre I y := {x : A.Carrier // I.τ x = y}`
+|A pair of a point and an equation on both sides; Lean's equation is a
+`Prop` (R1, R2).
+
+|`InterfaceFibre.carried I a₀ as = (run A as a₀ , refl)`
+|`Interface.carried I a₀ as := ⟨run A as a₀, rfl⟩`
+|The same.
+
+|`ProvenanceExhibit.idI`, `zeroI`, `cost₀`, `word₀`
+|`ProvenanceExhibit.idI`, `zeroI`, `cost₀`, `word₀`
+|The same.
+|===
+
+=== Theorems
+
+[cols="2,2,3",options="header"]
+|===
+|Agda |Lean |Proposition (both)
+
+|`accum-nil`, `accum-cons`, `accum-singleton`
+|`Grade.accum_nil`, `accum_cons`, `accum_singleton`
+|`accum [] = 𝟙`; `accum (l :: ls) = cost l ⊗ accum ls`; `accum [l] = cost l`
+
+|`accum-append`
+|`Grade.accum_append`
+|`accum (ls₁ ++ ls₂) = accum ls₁ ⊗ accum ls₂`
+
+|`accum-map`
+|`Grade.accum_map`
+|`accum cost (ls.map f) = accum (cost ∘ f) ls`
+
+|`carried-nil`, `carried-cons`, `carried-append`
+|`TropicalGrade.carried_nil`, `carried_cons`, `carried_append`
+|the three, at the tropical grade
+
+|`run-eq-seq-carried`
+|`TropicalGrade.run_eq_seq_carried`
+|`∀ ls a, run TropicalNat ls a = seq a (carried ls)`
+
+|`carried-cons-ne-one`
+|`TropicalGrade.carried_cons_ne_one`
+|`carried (w :: ls) ≠ one`
+
+|`no-return-of-carried`
+|`TropicalGrade.no_return_of_carried`
+|`run TropicalNat (w :: ls) a ≠ a`
+
+|`trace-from-B`
+|`trace_from_B`
+|`Trace A B I p ls q → p = .inB x → ∃ bs, ls = bs.map .lb ∧ q = .inB (run B bs x)`
+
+|`trace-cross-shape`
+|`trace_cross_shape`
+|`Trace A B I p ls q → .cross ∈ ls → ∃ a₀ as bs, p = .inA a₀ ∧ ls = as.map .la ++ .cross :: bs.map .lb ∧ q = .inB (run B bs (I.τ (run A as a₀)))`
+
+|`trace-cross-lands`
+|`trace_cross_lands`
+|`Trace A B I p ls q → .cross ∈ ls → ∃ a₀ as bs, q = .inB (run B bs (I.τ (I.carried a₀ as).1))`
+
+|`ProvenanceCut.carried-in-cut`
+|`DiscSys.carried_in_cut`
+|a composite trace ending in a cut is a prefix trace carrying the same grade; Agda takes `IsSet R` and `hprop` for the cut (R5)
+
+|`ProvenanceCut.carried-to-cross-in-past`
+|`DiscSys.carried_to_cross_in_past`
+|the grade reaching a crossing `r → r'` is accumulated by a trace of `composeCut (past r)`; Agda takes `IsSet R` and `hprop` for `past r` (R5, see below)
+
+|`ProvenanceExhibit.id-carries`
+|`ProvenanceExhibit.id_carries`
+|`run bs (idI.τ (run as a₀)) = seq a₀ (carried (as ++ bs))`
+
+|`zero-forgets`
+|`ProvenanceExhibit.zero_forgets`
+|the end cost under `zeroI` does not depend on the A-word
+
+|`zero-fibre-distinguishes`
+|`ProvenanceExhibit.zero_fibre_distinguishes`
+|the fibre tells the words `[0]` and `[1]` apart (`1 ≠ 2`)
+
+|`collapse₀`, `collapse₁`
+|`ProvenanceExhibit.collapse₀`, `collapse₁`
+|the two traces over `zeroI` from `inA 0` to `inB 1`
+|===
+
+The Lean side's three anonymous `example`s are anonymous `_` declarations
+in Agda; the last is given without a signature, and Agda infers it from
+`carried-to-cross-in-past`. Lean reports no axioms for any of the
+twenty-one theorems, nor for `TropicalGrade.grade` and `Interface.carried`
+(`#print axioms` at `4f21fb6`, 2026-12-01; the Lean inputs are unchanged
+since `95341d0`).
+
+=== R5 on the principal cut
+
+`carried-to-cross-in-past` applies prefix-closure to the principal cut
+`past r`, so it takes `hprop` for `past r`: that membership of `↓r`, read as
+`(x ≡ r) ⊎ RPath E x r`, is a proposition. In Lean it is a `Prop` and holds
+by `pirr` for every acyclic DAG. In Agda it holds on `boolUp`
+(`CutExhibit.past-false-prop`), but not in a DAG with two paths into `r`
+(a diamond), where the membership type has two distinct inhabitants (an
+argument by reading; no fixture checks it). So the Agda
+statement covers fewer DAGs than the Lean one, though the Lean theorem
+implies it wherever it applies, which is what reconciling under R5 asks.
+A form that needs no `hprop` for `past r` would need a propositional
+truncation, which `--safe` Agda without a library does not provide; it is
+`OPEN`, and it is not claimed.
+
+=== Negative controls
+
+`tests/reject-agda/SeenFromB.agda` claims that the trace `collapse₁` over
+the collapsing crossing ends at cost 3, where the identity crossing puts it.
+The gate requires Agda to refuse it (`1 != 3 of type ℕ`); the same trace
+over `idI` checks (2026-12-01). So the B side cannot see what the A-word
+carried, and only the fibre keeps the words apart.
+
+`tests/reject-agda/ZeroCost.agda` claims that a weight-0 label carries the
+unit. The gate requires Agda to refuse it (`1 != 0 of type ℕ`). So the
+`+ 1` of `TropicalProvenance.cost` is load-bearing for
+`carried-cons-ne-one`.

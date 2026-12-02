@@ -1,5 +1,34 @@
 = STATE — cross-session log
 
+== 2026-12-01 — Agda source, Provenance group (Agda-source session)
+
+* `proofs/agda/Marches/Provenance.agda` ports `Grade` and `accum` with its
+  five lemmas, the tropical grade (module `TropicalProvenance`), the shape
+  of a crossing trace, the fibre of the crossing map (module
+  `InterfaceFibre`), the DAG theorems `carried-in-cut` and
+  `carried-to-cross-in-past` (module `ProvenanceCut`) and the exhibits:
+  twenty-one theorems.
+* R5 as ruled for Cut: the two DAG theorems take `IsSet` of the region index
+  and that cut membership is a proposition. For `carried-to-cross-in-past`
+  the cut is `past r`, so the Agda statement covers only DAGs where
+  membership of `↓r` is a proposition (it holds on `boolUp`, not on a
+  diamond). A form without that hypothesis would need a propositional
+  truncation; it is `OPEN`.
+* New fixtures: `SeenFromB.agda` is refused (`1 != 3`; the same trace over
+  the identity crossing checks), and `ZeroCost.agda` is refused (`1 != 0`).
+* Lean unchanged: the twenty-one theorems, `grade` and `Interface.carried`
+  report no axioms (at `4f21fb6`). Agda receipt at `cdfeb82`: PASS, inputs
+  `5c658eb…`, fifteen modules, fifteen fixture refusals. The `7914c39` echo
+  on `main` (`4f21fb6`) is checked. The census is `PWG-2i` 124 and
+  `ungraded` 91 of 215.
+* `TropicalAdapter`, the last group, imports tropical-types'
+  `TropicalAdapterPath`, which has no Agda. Owner ruling 2026-12-01: port
+  upstream first. Proposal filed as hyperpolymath/tropical-types#70; the
+  group stays `OPEN` here until it lands. With that, marches' Agda port of
+  its own content is complete (124 of 215 theorems `PWG-2i`; the rest are
+  Lean's generated lemmas, structure-field projections and the adapter's four
+  theorems; `bottleneck` is a definition).
+
 == 2026-12-01 — Agda source, Cut group (Agda-source session)
 
 * `proofs/agda/Marches/Cut.agda` ports `Cut`, `Crosses`, `past`, the cut
