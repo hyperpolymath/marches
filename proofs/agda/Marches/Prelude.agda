@@ -9,6 +9,7 @@
 -}
 module Marches.Prelude where
 
+open import Agda.Primitive using (Level; _⊔_)
 open import Agda.Builtin.Equality public using (_≡_; refl)
 open import Agda.Builtin.List     public using (List; []; _∷_)
 
@@ -31,6 +32,15 @@ sym refl = refl
 
 subst : {X : Set} (P : X → Set) {x y : X} → x ≡ y → P x → P y
 subst P refl px = px
+
+≡-trans : {X : Set} {x y z : X} → x ≡ y → y ≡ z → x ≡ z
+≡-trans refl q = q
+
+-- Uniqueness of identity proofs for one type: the type is a *set*. Agda is
+-- run without K, so this is a hypothesis where it is needed (residual R5 in
+-- `docs/agda-lean-correspondence.adoc`). In Lean every type is a set.
+IsSet : Set → Set
+IsSet X = ∀ {x y : X} (p q : x ≡ y) → p ≡ q
 
 ⊥-elim : {X : Set} → ⊥ → X
 ⊥-elim ()
@@ -57,7 +67,7 @@ x ≢ y = ¬ (x ≡ y)
 -- Dependent pairs, the counterpart of Lean's `∃` (residual R1: Lean's `∃`
 -- is a `Prop`, this is a type with its witness inside).
 infixr 4 _,_
-record Σ (A : Set) (B : A → Set) : Set where
+record Σ {a b : Level} (A : Set a) (B : A → Set b) : Set (a ⊔ b) where
   constructor _,_
   field
     proj₁ : A
@@ -65,8 +75,8 @@ record Σ (A : Set) (B : A → Set) : Set where
 
 open Σ public
 
-∃ : {A : Set} → (A → Set) → Set
-∃ {A} B = Σ A B
+∃ : {a b : Level} {A : Set a} → (A → Set b) → Set (a ⊔ b)
+∃ {A = A} B = Σ A B
 
 -- Logical equivalence, with Lean's field names for `Iff`.
 infix 3 _↔_
@@ -176,3 +186,53 @@ z≤n (suc n) = step (z≤n n)
 ≤ᵇ→≤ zero    n       _ = z≤n n
 ≤ᵇ→≤ (suc m) zero    ()
 ≤ᵇ→≤ (suc m) (suc n) h = ≤-suc (≤ᵇ→≤ m n h)
+
+-- Lists: Lean's `List.append`, `List.map` and membership `List.Mem`, whose
+-- constructors are `head` and `tail`.
+infixr 5 _++_
+_++_ : {X : Set} → List X → List X → List X
+[]       ++ ys = ys
+(x ∷ xs) ++ ys = x ∷ (xs ++ ys)
+
+map : {X Y : Set} → (X → Y) → List X → List Y
+map f []       = []
+map f (x ∷ xs) = f x ∷ map f xs
+
+infix 4 _∈_
+data _∈_ {X : Set} (x : X) : List X → Set where
+  head : ∀ {xs}   → x ∈ (x ∷ xs)
+  tail : ∀ {y xs} → x ∈ xs → x ∈ (y ∷ xs)
+
+-- Propositions, and the two facts about them that the Cut group needs.
+-- Lean's `Prop` is proof-irrelevant by definition; here it is a
+-- hypothesis where a statement depends on it (residual R5).
+IsProp : Set → Set
+IsProp X = (x y : X) → x ≡ y
+
+private
+  ≡-trans-refl : {X : Set} {x y : X} (p : x ≡ y) → ≡-trans p refl ≡ p
+  ≡-trans-refl refl = refl
+
+  ≡-cancel : {X : Set} {x y z : X} (r : x ≡ y) (p q : y ≡ z) →
+    ≡-trans r p ≡ ≡-trans r q → p ≡ q
+  ≡-cancel refl p q e = e
+
+-- A proposition is a set. Only J is used.
+isProp→isSet : {X : Set} → IsProp X → IsSet X
+isProp→isSet {X} h {x} {y} p q =
+  ≡-cancel (h x x) p q (≡-trans (lem p) (sym (lem q)))
+  where
+    lem : ∀ {z} (p : x ≡ z) → ≡-trans (h x x) p ≡ h x z
+    lem refl = ≡-trans-refl (h x x)
+
+-- A Σ-type over a set, with propositional fibres, is a set. Only J is used.
+Σ-set : {A : Set} {B : A → Set} → IsSet A → (∀ a → IsProp (B a)) → IsSet (Σ A B)
+Σ-set {A} {B} hA hB {x} {y} p q =
+  ≡-trans (canon p) (≡-trans (cong (λ α → pair= α (proj₂ x) (proj₂ y)) (hA (cong proj₁ p) (cong proj₁ q)))
+                             (sym (canon q)))
+  where
+    pair= : ∀ {a b} (α : a ≡ b) (u : B a) (v : B b) → (a , u) ≡ (b , v)
+    pair= {a} refl u v = cong (λ w → a , w) (hB a u v)
+
+    canon : ∀ {y} (p : x ≡ y) → p ≡ pair= (cong proj₁ p) (proj₂ x) (proj₂ y)
+    canon refl = sym (cong (cong (λ w → proj₁ x , w)) (isProp→isSet (hB (proj₁ x)) (hB (proj₁ x) (proj₂ x) (proj₂ x)) refl))

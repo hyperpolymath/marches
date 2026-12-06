@@ -27,17 +27,26 @@ group in ROADMAP order. A group with no Agda proof yet stays `OPEN`.
 
 == Grades
 
-The 67 theorems of the Kernel, Compose, Gao–Rexford, GRTrace, Digraph,
-GRHierarchy, BadGadget, Freewheel and Tropical groups are *`PWG-2i`*. The Agda leg is `PROVEN` under the §2.1 invocation, which is `PWG-3`. The Lean leg
+The 124 theorems of the Kernel, Compose, Gao–Rexford, GRTrace, Digraph,
+GRHierarchy, BadGadget, Freewheel, Tropical, Reassembly, Cut and Provenance
+groups are *`PWG-2i`*. The Agda leg is `PROVEN` under the §2.1 invocation, which is `PWG-3`. The Lean leg
 is `PROVEN` with no axioms, and its statements are `RECONCILED` with the Agda ones in
 `docs/agda-lean-correspondence.adoc`. Their Rocq leg is `OPEN`, so they still
 owe §2's second recheck (§8.4: a grade is not a discharge). Every other theorem
 is *`ungraded`*, because no Agda witness exists for it yet. `foundation_diverse`
-is false throughout.
+is false throughout. Reassembly's `birrefl` and `compose_no_loop` are graded on
+the Agda statement, which also takes `IsSet` of the region index; the Lean
+theorem implies it (residual R5, owner ruling 2026-11-24). So are Cut's theorems
+about `compose`; its four prefix-closure theorems also take that cut
+membership is a proposition, which Lean's `Prop` gives by definition (R5
+widened, owner ruling 2026-12-01). Provenance's two DAG theorems carry the same
+hypotheses; for `carried_to_cross_in_past` the cut is `past r`, so its Agda
+statement covers only DAGs where membership of `↓r` is a proposition
+(`docs/agda-lean-correspondence.adoc`, "R5 on the principal cut").
 
 Grade census (§8.4), denominator 215 theorems in the `Marches` namespace:
-`PWG-1` 0, `PWG-2ii` 0, `PWG-2i` 67, `PWG-3` 0, `ungraded` 148. None of the
-67 rests on an axiom. The denominator was 211 until 2026-11-23. Writing
+`PWG-1` 0, `PWG-2ii` 0, `PWG-2i` 124, `PWG-3` 0, `ungraded` 91. None of the
+124 rests on an axiom. The denominator was 211 until 2026-11-23. Writing
 `GR.gext` out in full added four equation lemmas that Lean generates
 (`gext.eq_9` to `gext.eq_12`), and nothing else changed. The 235 definitions in the same namespace are not proof obligations and are not
 counted; the axiom census below covers both kinds.
@@ -49,7 +58,8 @@ counted; the axiom census below covers both kinds.
 |Agda (source)
 |`source` (`proofs/agda`)
 |`PROVEN` for the Kernel, Compose, Gao–Rexford, GRTrace, Digraph,
-GRHierarchy, BadGadget, Freewheel and Tropical groups (receipt below);
+GRHierarchy, BadGadget, Freewheel, Tropical, Reassembly, Cut and Provenance
+groups (receipt below);
 `OPEN` for every other group
 |—
 
@@ -58,8 +68,8 @@ GRHierarchy, BadGadget, Freewheel and Tropical groups (receipt below);
 transported)
 |`PROVEN` or `PROVEN-WITH-AXIOMS`, per group below
 |`RECONCILED` for the Kernel, Compose, Gao–Rexford, GRTrace, Digraph,
-GRHierarchy, BadGadget, Freewheel and Tropical groups
-(`docs/agda-lean-correspondence.adoc`);
+GRHierarchy, BadGadget, Freewheel, Tropical, Reassembly, Cut and Provenance
+groups (`docs/agda-lean-correspondence.adoc`);
 for every other group, target-only evidence (§3) with no Agda statement to
 compare against
 
@@ -71,9 +81,8 @@ compare against
 
 == Agda leg receipt
 
-Taken 2026-11-24 at `2fb9a274fced339b7767bf27d2dca518c467864a`, after the
-Tropical group was added and its `ZeroWeight` fixture was tied to
-`TropicalNat.ext` (the run at `6648672` predates that fixture), with `scripts/check-agda.sh` (cold: no interface
+Taken 2026-12-01 at `cdfeb82b495f8b3454df12a9ec5b48bbd5b26db5`, after the
+Provenance group and its `SeenFromB` and `ZeroCost` fixtures were added, with `scripts/check-agda.sh` (cold: no interface
 files are read). Checker: Agda `2.7.0.1`, the release archive accepted at
 SHA-256 `975b515a14877ab6bce5bfc641e16c4a3ee52ca5d7f846577dee80aa2145db8a`
 (`scripts/setup-agda.sh`). There is no standard library or other Agda
@@ -81,33 +90,42 @@ library. The same script runs in CI as the `agda` job of `ci.yml`.
 
 ----
 $ agda --safe --without-K --cubical-compatible --no-libraries --ignore-interfaces -i proofs/agda proofs/agda/All.agda
-import cone: Agda.Builtin.Bool Agda.Builtin.Equality Agda.Builtin.List Agda.Builtin.Nat Agda.Primitive All Marches.BadGadget Marches.Basic Marches.Compose Marches.Digraph Marches.Freewheel Marches.GRHierarchy Marches.GRTrace Marches.GaoRexford Marches.Kernel Marches.Prelude Marches.Tropical
-postulate scan: 12 files, 0 postulate(s)
+import cone: Agda.Builtin.Bool Agda.Builtin.Equality Agda.Builtin.List Agda.Builtin.Nat Agda.Primitive All Marches.BadGadget Marches.Basic Marches.Compose Marches.Cut Marches.Digraph Marches.Freewheel Marches.GRHierarchy Marches.GRTrace Marches.GaoRexford Marches.Kernel Marches.Prelude Marches.Provenance Marches.Reassembly Marches.Tropical
+postulate scan: 15 files, 0 postulate(s)
 prover-supplied: Agda.Primitive postulates exactly Level _⊔_ lsuc lzero, each bound by its BUILTIN pragma; no other postulate
 [PASS] postulate scan: cone clean, both controls behave
 [PASS] refused as expected: a postulate, by the command-line --safe
 [PASS] refused as expected: tests/reject-agda/BackCross.agda (!= inB x of type Pos A B)
+[PASS] refused as expected: tests/reject-agda/CyclicRegions.agda (→ Discipline !=< Discipline)
 [PASS] refused as expected: tests/reject-agda/DisagreeAccepted.agda (are valid: refl)
 [PASS] refused as expected: tests/reject-agda/FreewheelReturns.agda (should be empty)
+[PASS] refused as expected: tests/reject-agda/PropCut.agda (hp != hq)
+[PASS] refused as expected: tests/reject-agda/ReflexiveRegion.agda (Cannot eliminate reflexive equation r = r of type DiscSys.R S because K has been disabled)
+[PASS] refused as expected: tests/reject-agda/SeenFromB.agda (1 != 3 of type ℕ)
+[PASS] refused as expected: tests/reject-agda/SelfLoopCrossing.agda (⊤ !=< (v : ⊤) → ¬ RPath loop v v)
 [PASS] refused as expected: tests/reject-agda/SelfLoopReturns.agda (custCust)
 [PASS] refused as expected: tests/reject-agda/UsesK.agda (because K has been disabled)
 [PASS] refused as expected: tests/reject-agda/ValleySurvives.agda (bot != p)
 [PASS] refused as expected: tests/reject-agda/ValleyWord.agda (c != p)
+[PASS] refused as expected: tests/reject-agda/ZeroCost.agda (1 != 0 of type ℕ)
 [PASS] refused as expected: tests/reject-agda/ZeroWeight.agda (1 != 0 of type ℕ)
 inputs-manifest:
-  2dedd47bf1b61e0c9afe1e63b034bb8c4235127f472b28f52940a4084243661a  proofs/agda/All.agda
+  7c57adeb2a896845ee1be4d1b0fd9468c57463d96c1d859d5fc47dca54fac09c  proofs/agda/All.agda
   057d855b0c65d7ae0bb029f7189634468536d6a9630c2c2e6c26a16ee74dac86  proofs/agda/Marches/BadGadget.agda
   6d11fd6646fe9c4e974f2ad86a0c273f071f4a4502dead8535b31a7a2e57ce96  proofs/agda/Marches/Basic.agda
   dcd484ce3576e629028b64cd1ce00cc0fe8c11080a9154b5e8f7a2eb07225184  proofs/agda/Marches/Compose.agda
+  3ca46909a2e087aa572ffd4ab40ca855cab9a6bd44f331d00d73fb6903526472  proofs/agda/Marches/Cut.agda
   af305046bf89df3a759d99a217db38c0e87d2c3d4f60fafd6f175d606b1dff06  proofs/agda/Marches/Digraph.agda
   42117f2f5e7320e0bf016163d9a13cf2ffaa1bed74d7fcd7b4ed5562c3220a95  proofs/agda/Marches/Freewheel.agda
   ed6636cb365fa070503df2f95c499cd0f382ef7369f3090fb097dd6a589c9b4a  proofs/agda/Marches/GRHierarchy.agda
   eb876dfa0ef8fb87eb8d351bab7b59c7fd266d9524311337f5ac5ce9901758a6  proofs/agda/Marches/GRTrace.agda
   cf50cf0a880e5679bcdfe27e7644ac7988c6e58f94d1685ab26fdaa892f737e5  proofs/agda/Marches/GaoRexford.agda
   19980896daff2a787ef2b91f584e7d3568d80316f6bc31c2454de7b609bb663b  proofs/agda/Marches/Kernel.agda
-  f17903abec92f438094097f54e581fc1aa8d8a6178ac9783fa8da82899f70680  proofs/agda/Marches/Prelude.agda
+  2b9f577539fae534863d3d85ef6261eee867bac50c77571f3bd9236ee9fe737a  proofs/agda/Marches/Prelude.agda
+  898134fdd8497afad0f551556a67140e01866858851ee64d7bbd10380590e57f  proofs/agda/Marches/Provenance.agda
+  80ba55c5417826391c7d82e6cc139e1389ddc656078ff3eeccc227598a95d07b  proofs/agda/Marches/Reassembly.agda
   ea5f26fa511efc40642ec7a4c0b7fd61e438d13675c6c93615df054cf19ba2ca  proofs/agda/Marches/Tropical.agda
-inputs-sha256: 98c3d4e9b7f5a256b588b0677a3ec5a557b47ecdd586afe04d65fe543d8cbd90
+inputs-sha256: 5c658eba7cd3bb7d065ebb8eda3a5f2734f85aa2f7c6f7f53c68049b8a563706
 [check-agda] OK
 ----
 
@@ -116,7 +134,10 @@ The digest is the §8.5.1 one. The policy's shell line
 gives the same value. Axioms: none. The trusted base is the four
 `Agda.Primitive` primitives named above. The log also carries Agda's
 `UnsupportedIndexedMatch` warnings for `ctrans`, `cirrefl`,
-`trace-worsens`, `gr-inflationary`, `gtrace-p-downhill`,
+`trace-worsens` (in Compose and in Reassembly), `c-btrans`, `c-birrefl-≡`,
+`no-foreign-local`, `bool-set`, Cut's `trace-split`, `trace-split₂`,
+`cross-step-regions`, `trace-inside` and `cross-crosses-aSide`, Provenance's
+`trace-from-B` and `trace-cross-shape`, `gr-inflationary`, `gtrace-p-downhill`,
 `gtrace-r-downhill`, `gtrace-valley-free` and several GRHierarchy
 lemmas (`trace-c-path`, `trace-p-path` and others). They concern computation under Cubical transports, not the
 statements (residual R4 in `docs/agda-lean-correspondence.adoc`).
@@ -131,13 +152,16 @@ files gave the same digest (an echo):
 * `95341d0`, with GRTrace, `14138d5…`; on `main` as `c810a3d`.
 * `c328566`, with Digraph and GRHierarchy, `3b2fa04…`; on `main` as `eeca7a3`.
 * `f601be6`, with BadGadget and Freewheel, `b297166…`; on `main` as `214e177`.
+* `2fb9a27`, with Tropical, `98c3d4e…`; on `main` as `6dabb73`.
+* `9b82d4b`, with Reassembly, `8d81732…`; on `main` as `b12e730`.
+* `7914c39`, with Cut, `80bed96…`; on `main` as `4f21fb6`.
 
 *Scope of this receipt.* It is a local run at the commit named. CI runs the
 same gate on every commit and prints the same fields, but no job yet
 records them. The machine-readable proof receipt of §8.5.1
 (`verification/receipts/*_praxis.deed`, read by `deed_lint.js`) is `OPEN`.
 Until it exists, the grades here are derived by hand from these records,
-and none of them is `PWG-1`. A squash merge will replace `2fb9a27` on
+and none of them is `PWG-1`. A squash merge will replace `cdfeb82` on
 `main`. The receipt still describes the merge commit while its input files
 are unchanged there: an echo
 (§8.5.2) with an `inputs-sha256` witness, to be written into the
@@ -214,6 +238,34 @@ At `6648672` (the same tree) it also reports none for:
 * Tropical: `tropical_strict`, `tropical_no_return`, and in `TropicalGrade`
   `seq_unitl`, `alt_idem`, `ext_eq_seq`, `label_cost_ne_one`,
   `alt_of_better`, `better_reverses_altLe`, `altLe_one`, `s3_witness`.
+
+On 2026-11-24 at `ef61a32` (the same tree) it also reports none for:
+
+* Reassembly: `Discipline.trace_ge`, `Discipline.trace_worsens`,
+  `Discipline.no_loop`, `toDiscipline_no_loop`, `DiscSys.btrans`,
+  `DiscSys.birrefl`, `DiscSys.cstep_worsens`, `DiscSys.no_foreign_local`,
+  `DiscSys.no_self_cross`, `DiscSys.compose_no_loop`, and in `Reassembly`
+  `boolUp_path` and `boolUp_acyclic`.
+
+On 2026-12-01 at `b12e730` (the same tree) it also reports none for:
+
+* Cut: `Cut.closed_path`, `Cut.edge_crosses_past`,
+  `Cut.path_back_crosses_no_cut`, `Discipline.trace_split`, the fourteen
+  `DiscSys` theorems of `Marches/Cut.lean` (`step_region` to
+  `composeCut_no_loop`), the two-region `cross_crosses_aSide`, `trace_split`,
+  `trace_stays_in_B` and `trace_cross_crosses_cut`, and in `CutExhibit` `e₀`
+  and `trace₀`.
+
+On 2026-12-01 at `4f21fb6` (the same tree) it also reports none for:
+
+* Provenance: `Grade.accum_nil`, `accum_cons`, `accum_singleton`,
+  `accum_append`, `accum_map`; in `TropicalGrade` `carried_nil`,
+  `carried_cons`, `carried_append`, `run_eq_seq_carried`,
+  `carried_cons_ne_one`, `no_return_of_carried`; `trace_from_B`,
+  `trace_cross_shape`, `trace_cross_lands`; `DiscSys.carried_in_cut`,
+  `DiscSys.carried_to_cross_in_past`; and in `ProvenanceExhibit`
+  `id_carries`, `zero_forgets`, `zero_fibre_distinguishes`, `collapse₀` and
+  `collapse₁`.
 
 *Lineage.* Two earlier Lean receipts are superseded. The one taken
 2026-11-23 at `ddf94c3` (tree `d8f44e9`) had 15 theorems on `propext`.
@@ -294,32 +346,41 @@ eight GRHierarchy lemmas and Digraph's `RPath.snoc`, `RPath.trans`,
 |`PROVEN`: `PWG-2i`
 
 |Reassembly (`Reassembly`)
-|`Discipline.no_loop`, `PathAlgebra.toDiscipline`, `DiscSys.compose`,
-`compose_no_loop` (conditional on `Acyclic`), `no_foreign_local`,
-`no_self_cross`
-|`PROVEN`
-|`OPEN`
+|`Discipline.no_loop`, `DiscSys.compose_no_loop` (conditional on `Acyclic`),
+`DiscSys.birrefl`, `no_foreign_local`, `no_self_cross`, with `trace_ge`,
+`trace_worsens`, `toDiscipline_no_loop`, `DiscSys.btrans`, `cstep_worsens`,
+`boolUp_path`, `boolUp_acyclic` (12 theorems); the definitions
+`PathAlgebra.toDiscipline` and `DiscSys.compose`
+|`PROVEN`, `RECONCILED` (R5: Agda also takes `IsSet` of the region index
+for `birrefl` and `compose_no_loop`)
+|`PROVEN`: `PWG-2i`
 
 |Cuts (`Cut`)
-|`edge_crosses_past`, `path_back_crosses_no_cut`, `trace_cross_crosses_cut`,
-`no_reentry`, `composeCut`, `composeCut_trace_embed`,
-`composeCut_trace_reflect`
-|`PROVEN`
-|`OPEN`
+|`edge_crosses_past`, `path_back_crosses_no_cut`, `trace_cross_crosses_cut`
+(for the DAG and for the two-region interface), `no_reentry`,
+`composeCut_trace_embed`, `composeCut_trace_reflect`, with seventeen lemmas
+and the exhibit (24 theorems); the definition `composeCut`
+|`PROVEN`, `RECONCILED` (R5: theorems about `compose` take `IsSet` of the
+region index; the four prefix-closure theorems also take that cut membership
+is a proposition)
+|`PROVEN`: `PWG-2i`
 
 |Provenance (`Provenance`)
 |`accum_append`, `run_eq_seq_carried`, `carried_cons_ne_one`,
 `no_return_of_carried`, `trace_cross_shape`, `carried_in_cut`,
-`carried_to_cross_in_past`
-|`PROVEN`
-|`OPEN`
+`carried_to_cross_in_past`, with fourteen lemmas and exhibits (21 theorems)
+|`PROVEN`, `RECONCILED` (R5: the two DAG theorems take `IsSet` of the region
+index and that cut membership is a proposition, for `past r` in
+`carried_to_cross_in_past`)
+|`PROVEN`: `PWG-2i`
 
 |Tropical adapter (`TropicalAdapter`, imports tropical-types)
 |`pathCost_eq_accum`, `pathCost_append_via_accum`, `carried_floor`
 (`propext`, `Quot.sound`); `bottleneck`, `bottleneck_carries_unit`
 (`propext`); every axiom inherited from the upstream lemma used
 |`PROVEN-WITH-AXIOMS`
-|`OPEN`
+|`OPEN`: waits on an Agda source of `TropicalAdapterPath` in tropical-types
+(owner ruling 2026-12-01, port upstream first; hyperpolymath/tropical-types#70)
 |===
 
 Stated hypotheses stay `ASSUMED` whatever the legs: `Marches.Acyclic` for
@@ -331,7 +392,8 @@ import, checked by `lake build`, but it inherits the same `OPEN` Agda status.
 
 Owner decision 2026-11-09: record the gap here now; the Agda port is the
 next body of work. Progress: Kernel and Compose groups done 2026-11-16, Gao–Rexford, GRTrace, Digraph,
-GRHierarchy, BadGadget, Freewheel and Tropical 2026-11-23 (steps 1 and 2).
+GRHierarchy, BadGadget, Freewheel and Tropical 2026-11-23, Reassembly
+2026-11-24, Cut and Provenance 2026-12-01 (steps 1 and 2).
 
 . *Agda source.* Port the groups above to Agda in this repository
 (`--safe --without-K`, no postulates, the §2.1 canonical invocation), group

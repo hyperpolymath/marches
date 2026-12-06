@@ -1,5 +1,84 @@
 = STATE — cross-session log
 
+== 2026-12-01 — Agda source, Provenance group (Agda-source session)
+
+* `proofs/agda/Marches/Provenance.agda` ports `Grade` and `accum` with its
+  five lemmas, the tropical grade (module `TropicalProvenance`), the shape
+  of a crossing trace, the fibre of the crossing map (module
+  `InterfaceFibre`), the DAG theorems `carried-in-cut` and
+  `carried-to-cross-in-past` (module `ProvenanceCut`) and the exhibits:
+  twenty-one theorems.
+* R5 as ruled for Cut: the two DAG theorems take `IsSet` of the region index
+  and that cut membership is a proposition. For `carried-to-cross-in-past`
+  the cut is `past r`, so the Agda statement covers only DAGs where
+  membership of `↓r` is a proposition (it holds on `boolUp`, not on a
+  diamond). A form without that hypothesis would need a propositional
+  truncation; it is `OPEN`.
+* New fixtures: `SeenFromB.agda` is refused (`1 != 3`; the same trace over
+  the identity crossing checks), and `ZeroCost.agda` is refused (`1 != 0`).
+* Lean unchanged: the twenty-one theorems, `grade` and `Interface.carried`
+  report no axioms (at `4f21fb6`). Agda receipt at `cdfeb82`: PASS, inputs
+  `5c658eb…`, fifteen modules, fifteen fixture refusals. The `7914c39` echo
+  on `main` (`4f21fb6`) is checked. The census is `PWG-2i` 124 and
+  `ungraded` 91 of 215.
+* `TropicalAdapter`, the last group, imports tropical-types'
+  `TropicalAdapterPath`, which has no Agda. Owner ruling 2026-12-01: port
+  upstream first. Proposal filed as hyperpolymath/tropical-types#70; the
+  group stays `OPEN` here until it lands. With that, marches' Agda port of
+  its own content is complete (124 of 215 theorems `PWG-2i`; the rest are
+  Lean's generated lemmas, structure-field projections and the adapter's four
+  theorems; `bottleneck` is a definition).
+
+== 2026-12-01 — Agda source, Cut group (Agda-source session)
+
+* `proofs/agda/Marches/Cut.agda` ports `Cut`, `Crosses`, `past`, the cut
+  lemmas, `trace-split`, the `DiscSys` theorems (module `CompositeCut`:
+  `trace-region` to `composeCut-no-loop`), the two-region interface as a cut
+  crossing (module `TwoRegion`) and the exhibit: twenty-four theorems.
+* Finding: theorems about `compose` take `IsSet` of the region index (R5),
+  and the four prefix-closure theorems also take that cut membership is a
+  proposition. Lean's `Prop` gives it by definition (`pirr := rfl`, no
+  axioms); `composeCut` needs it for its region index to be a set, and
+  `composeCut_trace_reflect_of` for its empty-trace case. Owner ruling
+  2026-12-01: reconcile under R5 widened to propositions. `Prelude` gains
+  list membership, `++`, `map`, `IsProp`, `isProp→isSet`, `Σ-set` and a
+  universe-polymorphic `Σ`.
+* New fixtures: `SelfLoopCrossing.agda` is refused where `edge-crosses-past`
+  asks for an acyclicity proof (with one assumed, the file proves `⊥`), and
+  `PropCut.agda` is refused with `hp != hq` (`IsProp` is load-bearing).
+* Lean unchanged: the twenty-four theorems, `restrict` and `composeCut`
+  report no axioms (at `b12e730`). Agda receipt at `7914c39`: PASS, inputs
+  `80bed96…`, fourteen modules, thirteen fixture refusals. The `9b82d4b`
+  echo on `main` (`b12e730`) is checked. The census is `PWG-2i` 103 and
+  `ungraded` 112 of 215.
+* Next group: `Provenance`.
+
+== 2026-11-24 — Agda source, Reassembly group (Agda-source session)
+
+* `proofs/agda/Marches/Reassembly.agda` ports `Discipline`, `Trace`,
+  `trace-ge`, `trace-worsens`, `no-loop`, `toDiscipline`, `DiscSys`, the
+  composite order, labels and steps (module `Composite`), `compose`,
+  `compose-no-loop`, `no-foreign-local`, `no-self-cross`, and the `boolUp`
+  exhibits with the nested composite: twelve theorems in all.
+* Finding: without K, composite irreflexivity needs the region index to be a
+  set. Lean's `birrefl` matches `Better ⟨r, x⟩ ⟨r, x⟩`, which eliminates
+  `r = r`. So `c-birrefl`, `compose` and `compose-no-loop` take `IsSet R`,
+  and `bool-set` discharges it for the exhibits. Lean's `uip` holds by `rfl`
+  with no axiom. Owner ruling 2026-11-24: reconcile under a new residual R5.
+  `Prelude` gains `IsSet` and `≡-trans`.
+* New fixtures: `CyclicRegions.agda` builds a cyclic system whose composite
+  would prove `⊥`, and is refused where `compose` asks for an acyclicity
+  proof (acyclicity is load-bearing; reworked after Codex review).
+  `ReflexiveRegion.agda`, Lean's direct route, is refused for needing K
+  (`IsSet` is load-bearing).
+* Lean unchanged: the twelve theorems and `toDiscipline`, `compose` and the
+  composed exhibits report no axioms (at `ef61a32`). `lake build` is green,
+  `sorry` grep empty, BadGadget `#eval` prints the period-2 orbit. Agda
+  receipt at `9b82d4b`: PASS, inputs `8d81732…`, thirteen modules, eleven
+  fixture refusals. The `2fb9a27` echo on `main` (`6dabb73`) is checked. The
+  census is `PWG-2i` 79 and `ungraded` 136 of 215.
+* Next group: `Cut`.
+
 == 2026-11-23 — Agda source, Tropical group (Agda-source session)
 
 * `proofs/agda/Marches/Tropical.agda` ports `TropicalNat`, `tropical-strict`,
