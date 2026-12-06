@@ -802,7 +802,7 @@ ungraded.
 
 === Residual assumption R5
 
-R5. *Sets.* Lean's `Eq` is proof-irrelevant by definition, so every Lean
+R5. *Sets* (widened to *propositions* by the Cut group, below). Lean's `Eq` is proof-irrelevant by definition, so every Lean
 type is a set. `theorem uip {α : Sort u} {a b : α} (p q : a = b) : p = q :=
 rfl` checks in Lean 4.35.0, and `#print axioms uip` reports "does not
 depend on any axioms" (2026-11-24). Agda run without K has no such
@@ -828,7 +828,7 @@ included. Read in Lean, the hypothesis is discharged by `uip` with no
 axiom, so the Lean theorem implies the Agda statement, and the Lean leg
 rechecks it. It also proves more, since it needs no hypothesis. Owner
 ruling 2026-11-24: reconcile under R5. No statement in an earlier group
-carries the hypothesis.
+carries the hypothesis. Every later statement about `compose` carries it too.
 
 === Negative controls
 
@@ -848,3 +848,387 @@ Lean does, from acyclicity alone, by matching `loc` against
 `CBetter S (r , x) (r , x)`. The gate requires Agda to refuse it
 (`Cannot eliminate reflexive equation r = r of type DiscSys.R S because K
 has been disabled`). So the `IsSet` hypothesis of R5 is not decoration.
+
+== Cut group (`Cut`)
+
+State: `RECONCILED`, 2026-12-01, owner ruling 2026-12-01 on R5 widened to
+propositions. Residuals R1–R5 apply. A cut's membership, `Crosses`,
+`LabInside` and the existentials are `Set`-valued in Agda and
+`Prop`-valued in Lean (R1). R4 applies to `trace-split`, `trace-split₂`,
+`cross-step-regions`, `trace-inside`, `cross-crosses-aSide` and the
+`with` clause of `trace-cross-crosses-cut₂`.
+
+Lean's namespace `Cut` holds `Crosses`, `closed-path`, `past`,
+`edge-crosses-past` and `path-back-crosses-no-cut` at the top level in Agda,
+because a record's name is already its module. Lean's `DiscSys` theorems of
+this file are in the parameterised module `CompositeCut S`, and the
+two-region theorems of `Compose` are in module `TwoRegion`. There
+`trace_split` and `trace_cross_crosses_cut` are `trace-split₂` and
+`trace-cross-crosses-cut₂`, so that they do not clash with the `Discipline`
+and `DiscSys` theorems of the same Lean names. `Compose` is imported
+qualified (`C2`), because its `Trace` and `Step` share names with
+`Reassembly`'s.
+
+=== Definitions
+
+[cols="2,2,3",options="header"]
+|===
+|Agda (`proofs/agda/Marches/Cut.agda`) |Lean (`Marches/Cut.lean`) |Comparison
+
+|`Cut E`, a record in `Set₁`: `mem`, `closed`
+|`Cut E`, a structure with the same two fields
+|The same fields. `mem` is `Set`-valued here and `Prop`-valued in Lean (R1).
+
+|`Crosses C r r' = mem C r × ¬ mem C r'`
+|`Cut.Crosses C r r' := C.mem r ∧ ¬ C.mem r'`
+|The same (`×` against `∧`, R1).
+
+|`past r`, membership `(x ≡ r) ⊎ RPath E x r`
+|`Cut.past r`, membership `x = r ∨ RPath E x r`
+|The same (`⊎` against `∨`, R1; equations, R2).
+
+|`CompositeCut.LabInside C`
+|`DiscSys.LabInside C`
+|The same two equations.
+
+|`CompositeCut.restrict C`
+|`DiscSys.restrict C`
+|The same fields. The region index is `Σ R (mem C)` against the subtype
+`{r : S.R // C.mem r}`: a pair of a region and a proof of membership on
+both sides. In Lean the proof is in `Prop` and irrelevant (R5).
+
+|`CompositeCut.composeCut hset hacyc C hprop`
+|`DiscSys.composeCut hacyc C`
+|`compose` of the restriction. Agda's region index is a set by `Σ-set` from
+`hset` and `hprop` (R5).
+
+|`posEmb`, `labEmb`
+|`DiscSys.posEmb`, `DiscSys.labEmb`
+|The same equations.
+
+|`TwoRegion.region`, `TwoRegion.aSide`
+|`Pos.region`, `aSide`
+|The same: `inA` is `false`, `inB` is `true`, and `aSide = past false` on
+`boolUp`.
+
+|`_∈_` (`head`, `tail`), `_++_`, `map` (`Prelude`)
+|`List.Mem` (`head`, `tail`), `List.append`, `List.map`
+|The same constructors and equations.
+
+|`Σ` (`Prelude`), now universe-polymorphic
+|`Exists`, `Sigma`
+|`Σ (Cut E) …` is needed for Lean's `∃ C : Cut S.E, …`, whose witness is in
+`Type 1`; every earlier use is at the lowest level, unchanged (R1).
+|===
+
+Agda-only helpers, not counted: `IsProp`, `isProp→isSet` and `Σ-set` in
+`Prelude` (only J is used), and `CutExhibit.no-path-to-false` and
+`past-false-prop`, which discharge the propositional hypothesis for the
+exhibit.
+
+=== Theorems
+
+[cols="2,2,3",options="header"]
+|===
+|Agda |Lean |Proposition (both)
+
+|`closed-path`
+|`Cut.closed_path`
+|`RPath E r r' → C.mem r' → C.mem r`
+
+|`edge-crosses-past`
+|`Cut.edge_crosses_past`
+|`Acyclic E → E r r' → (past r).Crosses r r'`
+
+|`path-back-crosses-no-cut`
+|`Cut.path_back_crosses_no_cut`
+|`RPath E r' r → ∀ C, ¬ C.Crosses r r'`
+
+|`trace-split`
+|`Discipline.trace_split`
+|`Trace D p ls q → l ∈ ls → ∃ ls₁ ls₂ m m', ls = ls₁ ++ l :: ls₂ ∧ …`
+
+|`step-region`
+|`DiscSys.step_region`
+|`Step l p q → p.1 = q.1 ∨ E p.1 q.1`
+
+|`cross-step-regions`
+|`DiscSys.cross_step_regions`
+|`Step (cross r r' e) m m' → m.1 = r ∧ m'.1 = r'`
+
+|`trace-region`
+|`DiscSys.trace_region`
+|`Trace (compose …) p ls q → p.1 = q.1 ∨ RPath E p.1 q.1`; Agda takes `IsSet R` (R5)
+
+|`trace-mem-back`
+|`DiscSys.trace_mem_back`
+|a trace ending in a cut started in it; Agda takes `IsSet R` (R5)
+
+|`no-reentry`
+|`DiscSys.no_reentry`
+|a trace starting outside a cut ends outside it; Agda takes `IsSet R` (R5)
+
+|`trace-inside`
+|`DiscSys.trace_inside`
+|every label of a trace ending in a cut lies inside it; Agda takes `IsSet R` (R5)
+
+|`CompositeCut.trace-cross-crosses-cut`
+|`DiscSys.trace_cross_crosses_cut`
+|every crossing crosses a cut holding the start and not the end; Agda takes `IsSet R` (R5)
+
+|`restrict-path`
+|`DiscSys.restrict_path`
+|paths in the restriction are paths in the system
+
+|`restrict-acyclic`
+|`DiscSys.restrict_acyclic`
+|the restriction of an acyclic DAG is acyclic
+
+|`step-embed`
+|`DiscSys.step_embed`
+|steps of the prefix are steps of the system
+
+|`composeCut-trace-embed`
+|`DiscSys.composeCut_trace_embed`
+|traces of the prefix are traces of the composite; Agda takes `IsSet R` and `hprop` (R5)
+
+|`composeCut-trace-reflect-of`
+|`DiscSys.composeCut_trace_reflect_of`
+|a composite trace starting and ending in the prefix is a prefix trace; Agda takes `IsSet R` and `hprop` (R5)
+
+|`composeCut-trace-reflect`
+|`DiscSys.composeCut_trace_reflect`
+|a composite trace ending in the prefix is a prefix trace; Agda takes `IsSet R` and `hprop` (R5)
+
+|`composeCut-no-loop`
+|`DiscSys.composeCut_no_loop`
+|`Trace (composeCut …) p ls p → ls = []`; Agda takes `IsSet R` and `hprop` (R5)
+
+|`cross-crosses-aSide`
+|`cross_crosses_aSide`
+|`Step A B I .cross p q → aSide.Crosses p.region q.region`
+
+|`trace-split₂`
+|`trace_split`
+|the two-region split at a label
+
+|`trace-stays-in-B`
+|`trace_stays_in_B`
+|`Trace A B I p ls q → p.region = true → q.region = true`
+
+|`trace-cross-crosses-cut₂`
+|`trace_cross_crosses_cut`
+|`Trace A B I p ls q → .cross ∈ ls → aSide.Crosses false true ∧ aSide.mem p.region ∧ ¬ aSide.mem q.region`
+
+|`CutExhibit.e₀`
+|`CutExhibit.e₀`
+|`boolUp false true`
+
+|`CutExhibit.trace₀`
+|`CutExhibit.trace₀`
+|the three-step trace of `twoTropical`; Agda's `compose` is given `bool-set` (R5)
+|===
+
+The Lean side's three anonymous `example`s are anonymous `_` declarations
+in Agda. Lean reports no axioms for any of the twenty-four, nor for
+`DiscSys.restrict` and `DiscSys.composeCut` (`#print axioms` at `b12e730`,
+2026-12-01; the Lean inputs are unchanged since `95341d0`).
+
+=== R5, widened to propositions
+
+Lean's `Prop` is proof-irrelevant by definition:
+`theorem pirr {P : Prop} (a b : P) : a = b := rfl` checks, and
+`#print axioms pirr` reports "does not depend on any axioms" (Lean 4.35.0,
+2026-12-01). A cut's membership is a `Prop` in Lean, so two proofs that a
+region is in the cut are equal, and the positions `⟨⟨r, hp⟩, x⟩` and
+`⟨⟨r, hq⟩, x⟩` of the restricted system are the same position. Agda's
+membership is a type. The prefix-closure results depend on the Lean fact
+twice: `composeCut` needs its region index `Σ R (mem C)` to be a set, and
+`composeCut_trace_reflect_of` closes its empty-trace case with `.nil`,
+which needs `hp = hq`. So `composeCut` and its four theorems take
+`hprop : ∀ r → IsProp (mem C r)` as well as `IsSet R`. `Σ-set` turns the two
+into `IsSet (Σ R (mem C))`, using only J. The principal cut `past r` does not
+satisfy `hprop` in general, since its membership holds one proof for each
+path; the theorems that use `past` need no `hprop`. For the exhibit, on
+`boolUp`, `past-false-prop` proves it.
+
+As for `IsSet`, the grade attaches to the Agda statement, hypotheses
+included, and the Lean theorem implies it: read in Lean, `hprop` holds by
+`pirr`. Owner ruling 2026-12-01: reconcile under R5, widened to
+propositions.
+
+=== Negative controls
+
+`tests/reject-agda/SelfLoopCrossing.agda` takes a one-region graph with a
+self-loop and uses `edge-crosses-past` without an acyclicity proof. With
+`path-back-crosses-no-cut` that would prove `⊥`. The gate requires Agda to
+refuse it (`⊤ !=< (v : ⊤) → ¬ RPath loop v v`). With an acyclicity proof
+assumed as a module parameter, the rest of the file checks and proves `⊥`
+(checked 2026-12-01). So if `edge-crosses-past` stopped asking for
+`Acyclic`, the fixture would be accepted and the gate would fail.
+
+`tests/reject-agda/PropCut.agda` proves the empty-trace case of
+prefix-closure as Lean does, with `nil`, for two membership proofs `hp` and
+`hq` of one region, given `IsSet` of the restricted index but not `hprop`.
+The gate requires Agda to refuse it (`hp != hq`). So the `hprop` hypothesis
+is not decoration.
+
+== Provenance group (`Provenance`)
+
+State: `RECONCILED`, 2026-12-01, under R5 as widened for the Cut group
+(owner ruling 2026-12-01). Residuals R1–R5 apply. R4 applies to
+`trace-from-B`, `trace-cross-shape` and a `with` clause of
+`carried-to-cross-in-past`.
+
+Lean adds to its namespace `TropicalGrade`, which the Tropical group
+defines. An Agda module of another file cannot be extended, so these are in
+module `TropicalProvenance`, which uses `TropicalGrade.seq`, `one` and
+`seq-unitl`. Lean's `Interface.fibre` and `Interface.carried` are in module
+`InterfaceFibre`, and its `DiscSys` theorems of this file in module
+`ProvenanceCut S`. `Grade` is a record in Agda, as in Lean, and its fields
+are read as `Grade.seq g` and so on.
+
+=== Definitions
+
+[cols="2,2,3",options="header"]
+|===
+|Agda (`proofs/agda/Marches/Provenance.agda`) |Lean (`Marches/Provenance.lean`) |Comparison
+
+|`Grade`, a record in `Set₁`: `G`, `seq`, `one`, `seq-assoc`, `seq-unitl`,
+`seq-unitr`
+|`Grade`, a structure with the same six fields
+|The same fields. The three laws are equations (R2).
+
+|`accum g cost`
+|`Grade.accum g cost`
+|The same two equations: `𝟙` for `[]`, `cost l ⊗ accum ls` for `l :: ls`.
+
+|`TropicalProvenance.grade`
+|`TropicalGrade.grade`
+|`ℕ`, `seq`, `one`, with `+-assoc` for Lean's `Nat.add_assoc` (the same
+statement over the same `+`), `seq-unitl`, and the right unit by `refl`
+(`Nat.add_zero` holds by definition).
+
+|`TropicalProvenance.cost`, `carried`
+|`TropicalGrade.cost`, `carried`
+|`cost w = w + 1`; `carried = accum grade cost`.
+
+|`InterfaceFibre.fibre I y = Σ (Carrier A) λ x → τ I x ≡ y`
+|`Interface.fibre I y := {x : A.Carrier // I.τ x = y}`
+|A pair of a point and an equation on both sides; Lean's equation is a
+`Prop` (R1, R2).
+
+|`InterfaceFibre.carried I a₀ as = (run A as a₀ , refl)`
+|`Interface.carried I a₀ as := ⟨run A as a₀, rfl⟩`
+|The same.
+
+|`ProvenanceExhibit.idI`, `zeroI`, `cost₀`, `word₀`
+|`ProvenanceExhibit.idI`, `zeroI`, `cost₀`, `word₀`
+|The same.
+|===
+
+=== Theorems
+
+[cols="2,2,3",options="header"]
+|===
+|Agda |Lean |Proposition (both)
+
+|`accum-nil`, `accum-cons`, `accum-singleton`
+|`Grade.accum_nil`, `accum_cons`, `accum_singleton`
+|`accum [] = 𝟙`; `accum (l :: ls) = cost l ⊗ accum ls`; `accum [l] = cost l`
+
+|`accum-append`
+|`Grade.accum_append`
+|`accum (ls₁ ++ ls₂) = accum ls₁ ⊗ accum ls₂`
+
+|`accum-map`
+|`Grade.accum_map`
+|`accum cost (ls.map f) = accum (cost ∘ f) ls`
+
+|`carried-nil`, `carried-cons`, `carried-append`
+|`TropicalGrade.carried_nil`, `carried_cons`, `carried_append`
+|the three, at the tropical grade
+
+|`run-eq-seq-carried`
+|`TropicalGrade.run_eq_seq_carried`
+|`∀ ls a, run TropicalNat ls a = seq a (carried ls)`
+
+|`carried-cons-ne-one`
+|`TropicalGrade.carried_cons_ne_one`
+|`carried (w :: ls) ≠ one`
+
+|`no-return-of-carried`
+|`TropicalGrade.no_return_of_carried`
+|`run TropicalNat (w :: ls) a ≠ a`
+
+|`trace-from-B`
+|`trace_from_B`
+|`Trace A B I p ls q → p = .inB x → ∃ bs, ls = bs.map .lb ∧ q = .inB (run B bs x)`
+
+|`trace-cross-shape`
+|`trace_cross_shape`
+|`Trace A B I p ls q → .cross ∈ ls → ∃ a₀ as bs, p = .inA a₀ ∧ ls = as.map .la ++ .cross :: bs.map .lb ∧ q = .inB (run B bs (I.τ (run A as a₀)))`
+
+|`trace-cross-lands`
+|`trace_cross_lands`
+|`Trace A B I p ls q → .cross ∈ ls → ∃ a₀ as bs, q = .inB (run B bs (I.τ (I.carried a₀ as).1))`
+
+|`ProvenanceCut.carried-in-cut`
+|`DiscSys.carried_in_cut`
+|a composite trace ending in a cut is a prefix trace carrying the same grade; Agda takes `IsSet R` and `hprop` for the cut (R5)
+
+|`ProvenanceCut.carried-to-cross-in-past`
+|`DiscSys.carried_to_cross_in_past`
+|the grade reaching a crossing `r → r'` is accumulated by a trace of `composeCut (past r)`; Agda takes `IsSet R` and `hprop` for `past r` (R5, see below)
+
+|`ProvenanceExhibit.id-carries`
+|`ProvenanceExhibit.id_carries`
+|`run bs (idI.τ (run as a₀)) = seq a₀ (carried (as ++ bs))`
+
+|`zero-forgets`
+|`ProvenanceExhibit.zero_forgets`
+|the end cost under `zeroI` does not depend on the A-word
+
+|`zero-fibre-distinguishes`
+|`ProvenanceExhibit.zero_fibre_distinguishes`
+|the fibre tells the words `[0]` and `[1]` apart (`1 ≠ 2`)
+
+|`collapse₀`, `collapse₁`
+|`ProvenanceExhibit.collapse₀`, `collapse₁`
+|the two traces over `zeroI` from `inA 0` to `inB 1`
+|===
+
+The Lean side's three anonymous `example`s are anonymous `_` declarations
+in Agda; the last is given without a signature, and Agda infers it from
+`carried-to-cross-in-past`. Lean reports no axioms for any of the
+twenty-one theorems, nor for `TropicalGrade.grade` and `Interface.carried`
+(`#print axioms` at `4f21fb6`, 2026-12-01; the Lean inputs are unchanged
+since `95341d0`).
+
+=== R5 on the principal cut
+
+`carried-to-cross-in-past` applies prefix-closure to the principal cut
+`past r`, so it takes `hprop` for `past r`: that membership of `↓r`, read as
+`(x ≡ r) ⊎ RPath E x r`, is a proposition. In Lean it is a `Prop` and holds
+by `pirr` for every acyclic DAG. In Agda it holds on `boolUp`
+(`CutExhibit.past-false-prop`), but not in a DAG with two paths into `r`
+(a diamond), where the membership type has two distinct inhabitants (an
+argument by reading; no fixture checks it). So the Agda
+statement covers fewer DAGs than the Lean one, though the Lean theorem
+implies it wherever it applies, which is what reconciling under R5 asks.
+A form that needs no `hprop` for `past r` would need a propositional
+truncation, which `--safe` Agda without a library does not provide; it is
+`OPEN`, and it is not claimed.
+
+=== Negative controls
+
+`tests/reject-agda/SeenFromB.agda` claims that the trace `collapse₁` over
+the collapsing crossing ends at cost 3, where the identity crossing puts it.
+The gate requires Agda to refuse it (`1 != 3 of type ℕ`); the same trace
+over `idI` checks (2026-12-01). So the B side cannot see what the A-word
+carried, and only the fibre keeps the words apart.
+
+`tests/reject-agda/ZeroCost.agda` claims that a weight-0 label carries the
+unit. The gate requires Agda to refuse it (`1 != 0 of type ℕ`). So the
+`+ 1` of `TropicalProvenance.cost` is load-bearing for
+`carried-cons-ne-one`.
