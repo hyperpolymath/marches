@@ -1,5 +1,19 @@
 = STATE — cross-session log
 
+== 2026-12-07 — Lean leg receipt retaken at the new tropical-types pin
+
+* hyperpolymath/marches#61 re-pinned tropical-types from `168f09d` to
+  `eec4181`. That changes the Lean leg's inputs, so the Lean receipt was
+  retaken on `main` at `7864376`: `lake build` green, `sorry` and
+  axiom-keyword greps empty, BadGadget `#eval` prints the period-2 orbit, and
+  the axiom census is unchanged (450 declarations: 198 theorems and 234
+  definitions with no axioms, 14 and 1 on `propext`, 3 and 0 on
+  `propext, Quot.sound`). `Marches/` is still tree `c3d34ce`.
+* The Provenance receipt's echo on `main` (`d630e68`, inputs `5c658eb…`)
+  is checked; the Agda inputs are unchanged at `7864376`.
+* Every `TropicalAdapterPath` name cited in hyperpolymath/tropical-types#70
+  is unchanged at `eec4181`; upstream still has no Agda.
+
 == 2026-12-01 — Agda source, Provenance group (Agda-source session)
 
 * `proofs/agda/Marches/Provenance.agda` ports `Grade` and `accum` with its
