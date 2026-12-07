@@ -11,4 +11,4 @@ name = "Marches"
 [[require]]
 name = "tropical-resource-typing"
 git = "https://github.com/hyperpolymath/tropical-types"
-rev = "eec4181133f0346cfb92b8e547d189ad8f82d9e8"
+rev = "61db33728e6ee00d73f1bf859643cd2b95905f75"
