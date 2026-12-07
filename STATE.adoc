@@ -1,5 +1,17 @@
 = STATE — cross-session log
 
+== 2026-12-07 — toolchain v4.35.0 → v4.36.0 (weekly track-lean bot)
+
+* Gates on v4.36.0, verbatim:
++
+----
+$ lake build
+Build completed successfully (35 jobs).
+$ grep -rnw sorry Marches/ Marches.lean  # empty
+$ lake env lean Marches/BadGadget.lean
+[(false, false), (true, true), (false, false), (true, true)]
+----
+
 == 2026-12-01 — Agda source, Provenance group (Agda-source session)
 
 * `proofs/agda/Marches/Provenance.agda` ports `Grade` and `accum` with its
