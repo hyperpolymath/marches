@@ -169,12 +169,15 @@ machine-readable receipt when it exists.
 
 == Lean leg receipt
 
-Taken 2026-11-23 at `95341d05b85b30e329cae0c8611ecd88a972e93d`, Lean
+Retaken 2026-12-07 at `7864376a82471424d18efb565296e35114b20eb6`, Lean
 `v4.35.0` (`lean-toolchain`; release archive accepted at SHA-256
 `7289597a44543246c9227b8cae501767e095ce17f6d448b95fc4a8dc97268f6d`), no
 Mathlib. The only dependency is tropical-types, core Lean, at the
-`lake-manifest.json` pin. Input digest: the git tree of `Marches/` at that
-commit is `c3d34ceb368900cf71e4584343b74828b3799a10`.
+`lake-manifest.json` pin `eec4181133f0346cfb92b8e547d189ad8f82d9e8` (re-pinned
+from `168f09d` by hyperpolymath/marches#61). Input digest: the git tree of
+`Marches/` is `c3d34ceb368900cf71e4584343b74828b3799a10`, unchanged since
+`95341d0`, where the previous receipt was taken at the old pin with the same
+results below.
 
 ----
 $ lake build
@@ -218,7 +221,7 @@ depend on any axioms" for each of the following:
 * GRTrace: all 21 theorems of `Marches/GRTrace.lean`, the headlines
   `gtrace_iff_valley_free` and `valley_free_iff_gwalk` among them.
 
-The Lean inputs have not changed since `95341d0`. At `c328566` (the same
+The `Marches/` tree has not changed since `95341d0`. At `c328566` (the same
 `Marches/` tree, `c3d34ce`) it also reports none for:
 
 * Digraph: `RPath.snoc`, `RPath.trans`, `RPath.flip`.
