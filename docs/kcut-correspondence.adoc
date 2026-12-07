@@ -31,7 +31,7 @@ ground (`LIMITATIONS.adoc`).
 |`Cut`, `_↾_`, `Consistent`, `proj-cut`, `cut-projectable`, K-4 minimal laws, `Bound`, T-2
 
 |hyperpolymath/resource-algebra
-|`e0a91ad4095b2eb6263a3bb7923df010452fd2f1`
+|`299d3dbea5104c1ed0d8f8ac063724e1ba6fa60b`
 |`_≼_` convention, `Loss`, `MaxPlus`, S-3 witnesses, M-2 status
 
 |hyperpolymath/tropical-types
