@@ -39,7 +39,7 @@ ground (`LIMITATIONS.adoc`).
 |`TropicalAdapterPath.lean` (also IMPORTED: the lake `require` in `lakefile.toml` is at this same commit), `TropicalSessionTypes.lean` (the Lean side of M-2)
 
 |hyperpolymath/echo-types
-|`140002f1079a2527301735a3621b169b75df4622`
+|`e0c0fdf846715ee7545f9b8cddbb25dd7f8c542b`
 |`Echo`, `echo-intro` (the fibre); `Provenance`, `provenance-collapses-at`,
 `echoes-distinguish-tag` (the audience-facing provenance theorems)
 |===
