@@ -27,7 +27,7 @@ ground (`LIMITATIONS.adoc`).
 |Repository |Commit |Read for
 
 |hyperpolymath/choreographic-types
-|`a7c45138ee9ad59d278d26140ae22a96009593f3`
+|`d570940fc2ba5bcfc0e49cbae99a9492524d5ebb`
 |`Cut`, `_↾_`, `Consistent`, `proj-cut`, `cut-projectable`, K-4 minimal laws, `Bound`, T-2
 
 |hyperpolymath/resource-algebra
