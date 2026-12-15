@@ -729,6 +729,10 @@ $ lake env lean Marches/BadGadget.lean
 * Known deferred items: F2 counterexample (rung 1); GR↔Trace wiring
   (rung 1); `Interface.strict` currently unused (rung 2 or delete);
   LICENSE text TODO (copy from palimpsest-license, do not improvise).
+  [Resolved 2026-12-15: licence is MPL-2.0 for code/proofs/scripts/
+  configuration and CC-BY-SA-4.0 for prose/documentation; see `LICENSE`,
+  `LICENSES/` and `REUSE.toml`. The earlier MIT + Palimpsest README
+  wording was a contradiction and has been removed.]
 
 == Next action
 
