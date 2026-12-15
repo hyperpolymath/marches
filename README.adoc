@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: MPL-2.0
 // SPDX-License-Identifier: CC-BY-SA-4.0
 
 = marches
@@ -60,60 +59,84 @@ Provenance groups are graded: their 124 theorems are `PWG-2i` (Agda `PROVEN`, Le
 Every other theorem is ungraded. `PROOF-STATUS.adoc` records each witness
 leg, the receipts, the axiom census and the plan for the rest of the port.
 
-[cols="3,1,2"]
+[cols="3,1,2,3"]
 |===
-|Claim |Status |Discharged by
+|Claim |Status |Discharged by |Significance
 
 |Well-typed non-empty traces strictly worsen
 |PROVEN
 |`lake build` → `Compose.trace_worsens`
 
+|Core safety direction: admissible crossings cannot improve a route, so progress is monotone rather than cyclic.
+
 |Well-typed returning traces are empty
 |PROVEN
 |`Compose.wt_cycles_are_empty`
+
+|Headline loop-freedom for the two-region discipline; returning behaviour is excluded by construction, not detected after the fact.
 
 |Ill-typed moves underivable
 |PROVEN
 |`Compose.no_back_cross`, `Compose.no_a_label_in_B`
 
+|Negative space is explicit: the forbidden moves have no derivation, which is stronger than a runtime filter.
+
 |Single-region loop-freedom
 |PROVEN
 |`Kernel.no_return`
+
+|Base case for composition: one region alone cannot loop under strict inflation.
 
 |GR table inflationary; strictness gap at `(fromCust, c)`; valley → ⊥
 |PROVEN (finite; no axioms since 2026-11-23)
 |`GaoRexford.gr_inflationary`, `gr_not_strict`, `valley_dies`
 
+|Connects the typing story to Gao–Rexford; the single strictness gap explains where valley-freedom, not strictness, must do the work.
+
 |DISAGREE rejected by discipline ∧ oscillates
 |PROVEN + TESTED
 |`BadGadget.disagree_not_inflationary`, `disagree_two_cycle`, `#eval orbit`
 
+|Sanity check with teeth: the classic oscillator is both rejected and shown to oscillate, so rejection tracks real misbehaviour.
+
 |GR crossings as typing judgment ≡ valley-freedom grammar ≡ non-⊥ table
 |PROVEN (no axioms since 2026-11-23)
 |`GRTrace.gtrace_iff_valley_free`, `GRTrace.valley_free_iff_gwalk`
+
+|Equivalence of three views—typing, grammar, table—lets results transfer between formal, syntactic and operational readings.
 
 |GR ill-typed moves (valley, second peer hop, from-⊥) underivable
 |PROVEN
 |`GRTrace.no_valley_step`, `no_peer_reexport_up`, `no_second_peer`,
 `no_step_from_bot`
 
+|GR-specific forbidden moves are unconstructible, grounding valley-freedom in the discipline rather than in checks.
+
 |GR (node, signature) loop-freedom under acyclic hierarchy
 |PROVEN (conditional)
 |`GRHierarchy.gr_loop_free` — consumes `Acyclic` as an explicit hypothesis
+
+|Conditional routing loop-freedom: powerful, but only as good as the acyclicity hypothesis it consumes.
 
 |Acyclic customer→provider hierarchy in real topologies
 |ASSUMED
 |named `GRHierarchy.Acyclic`; hypothesis of `gr_loop_free`, never proven
 here (as in Gao–Rexford 2001)
 
+|ASSUMED, so this is the load-bearing gap: while unresolved we cannot show real customer→provider topologies satisfy the hierarchy, hence cannot claim unconditional loop-freedom for deployed networks; it is exactly where empirical/topological evidence must enter.
+
 |Within-region strictness load-bearing (falsifier F2)
 |PROVEN
 |`Freewheel.f2_discharged` — well-typed non-empty returning trace once
 `hA` is dropped
 
+|Falsifier discharged: strictness is not decoration; dropping it admits a returning trace.
+
 |Any strictly inflationary path algebra is a `Discipline`
 |PROVEN
 |`Reassembly.PathAlgebra.toDiscipline`, `toDiscipline_no_loop`
+
+|Generality: marches is not one algebra but a discipline any strictly inflationary path algebra inhabits.
 
 |A finite acyclic DAG of disciplines is itself a discipline
 (reassembly = closure under composition)
@@ -121,23 +144,33 @@ here (as in Gao–Rexford 2001)
 |`Reassembly.DiscSys.compose`; composites nest via
 `Reassembly.nestedComposed`
 
+|Compositionality: disciplines nest, so regional structure can be built hierarchically without losing the discipline property.
+
 |n-region composite loop-freedom under an acyclic region DAG
 |PROVEN (conditional)
 |`Reassembly.DiscSys.compose_no_loop` — consumes `Acyclic S.E`
 
+|Scales loop-freedom to n regions, conditional on the region DAG being acyclic.
+
 |n-region ill-typed moves (foreign local label, DAG self-edge) underivable
 |PROVEN
 |`Reassembly.DiscSys.no_foreign_local`, `no_self_cross`
+
+|Scales the negative results too: foreign labels and self-crossings remain underivable in the composite.
 
 |Acyclic region DAG in real deployments
 |ASSUMED
 |`Marches.Acyclic` — hypothesis of `compose`, the SAME notion as the GR
 hierarchy's; never proven here
 
+|ASSUMED deployment counterpart of the GR hypothesis: while unresolved, n-region results are conditional mathematics, not evidence about real deployments.
+
 |Every DAG edge crosses the principal cut of its source; an edge on a
 cycle crosses no cut
 |PROVEN (conditional)
 |`Cut.edge_crosses_past` — consumes `Acyclic`; `Cut.path_back_crosses_no_cut`
+
+|Cut reading of acyclicity: edges genuinely cross a boundary; cyclic edges cross none, tying graph theory to region crossing.
 
 |Every crossing in a well-typed trace crosses a cut that holds the trace's
 start and not its end; a trace that leaves a cut never re-enters it
@@ -145,11 +178,15 @@ start and not its end; a trace that leaves a cut never re-enters it
 |`Cut.DiscSys.trace_cross_crosses_cut`, `DiscSys.no_reentry`; two-region
 `Interface`: `trace_cross_crosses_cut`, `trace_stays_in_B`
 
+|Trace-level cut discipline: once a well-typed trace leaves a cut it cannot re-enter, the dynamic form of no-return.
+
 |`compose` restricted to a cut prefix is a discipline; its traces are
 exactly the composite's traces that end in the prefix
 |PROVEN (conditional)
 |`Cut.DiscSys.composeCut`, `composeCut_trace_embed`,
 `composeCut_trace_reflect`
+
+|Prefix-closure: the part inside a cut is itself a discipline with exactly the expected traces, enabling local reasoning.
 
 |`TropicalNat` as a (min,+) grade satisfies `𝟙 ⊗ x = x` and `x ⊕ x = x`
 (the two laws K-CUT-LOSS uses); its `better` runs against its ⊕-induced
@@ -158,11 +195,15 @@ order
 |`Tropical.TropicalGrade.seq_unitl`, `alt_idem`, `better_reverses_altLe`,
 `altLe_one`, `s3_witness`
 
+|Grade laws match what K-CUT-LOSS needs, and the order-direction warning prevents a sign error in transferring results.
+
 |In one tropical region the end signature of a run is the start `⊗` the
 grade its word carried, and a non-empty word carries a non-unit grade
 |PROVEN
 |`Provenance.TropicalGrade.run_eq_seq_carried`, `carried_cons_ne_one`,
 `no_return_of_carried`
+
+|Provenance accumulation is exact in one region; non-unit grade witnesses that something really happened.
 
 |A well-typed two-region trace that crosses is an A-word, the crossing,
 then a B-word; what crosses is the A-signature at the crossing, which B
@@ -170,17 +211,23 @@ sees only through `τ` (its fibre is `Interface.fibre`)
 |PROVEN
 |`Provenance.trace_cross_shape`, `Interface.carried`, `trace_cross_lands`
 
+|Crossing shape theorem: what B receives is precisely the A-signature seen through τ, with fibre as the information-loss object.
+
 |In the region DAG, the grade reaching a point inside a cut, or a crossing
 out of `↓r`, is accumulated by a trace of the cut prefix alone
 |PROVEN (conditional)
 |`Provenance.DiscSys.carried_in_cut`, `carried_to_cross_in_past`;
 conditional on `Acyclic`, as every `compose` theorem is
 
+|Cut-locality of grade: provenance inside a cut needs no outside trace, conditional on acyclicity.
+
 |A collapsing crossing forgets the A-grade, and the fibre over the landing
 point still tells two such traces apart
 |PROVEN (finite)
 |`Provenance.ProvenanceExhibit.zero_forgets`, `zero_fibre_distinguishes`,
 `collapse₀`, `collapse₁`; `id_carries` for the identity crossing
+
+|Information loss is exhibited, not asserted: collapse forgets grade while fibre still distinguishes histories.
 
 |marches' cuts and grade laws correspond to choreographic-types' K-CUT
 (`proj-cut`, `cut-projectable`, K-4), and its crossing fibre to
@@ -190,6 +237,8 @@ echo-types' `Echo` and provenance theorems
 checked at their pins by `scripts/check-correspondence.sh`. Falsifier F6
 is open and has already withdrawn one proposed pairing.
 
+|ASSUMED correspondence, not a link: while port-and-reprove is outstanding (F6 open) we cannot transfer K-CUT/Echo theorems into marches or claim one notion; this row is the bridge debt, cf. issue #35.
+
 |Tropical estate integration: tropical-types' `TropicalAdapterPath.lean`
 builds inside this repo, unparaphrased, and its `pathCost` is marches'
 grade accumulation under the bottleneck grade
@@ -198,14 +247,19 @@ grade accumulation under the bottleneck grade
 `TropicalAdapter.pathCost_eq_accum`, `pathCost_append_via_accum`,
 `carried_floor`, `bottleneck_carries_unit`
 
+|Real imported integration with tropical-types, checked by lake build; axioms named, so trust level is explicit.
+
 |The bottleneck grade gives no loop-freedom: a non-empty path can carry
 the unit
 |PROVEN-WITH-AXIOMS (finite; `propext`)
 |`TropicalAdapter.bottleneck_carries_unit`
 
+|Negative control for grades: bottleneck accumulation alone cannot prove loop-freedom, preventing over-claiming from provenance.
+
 |Protocol-level asynchronous convergence
 |OUT OF SCOPE
 |occupied by agda-routing — see `LIMITATIONS.adoc`
+|Boundary of the claim: asynchronous protocol convergence is deliberately not claimed here; agda-routing occupies that ground.
 |===
 
 Anti-Goodhart clause: a status may only be upgraded by naming the
@@ -274,6 +328,8 @@ A red result opens an issue instead of a PR.
 
 == Licence
 
-Dual MIT + Palimpsest (per estate convention; see
-`hyperpolymath/palimpsest-license`). `LICENSE` text: TODO — copy from the
-licence repo; do not improvise it.
+Code, proofs, scripts and configuration: MPL-2.0. Prose and
+documentation (including this README): CC-BY-SA-4.0. Full texts are in
+`LICENSES/MPL-2.0.txt` and `LICENSES/CC-BY-SA-4.0.txt`; `LICENSE`
+summarises the split, per-file SPDX identifiers and `REUSE.toml` record
+it machine-readably, and any third-party material keeps its own licence.
