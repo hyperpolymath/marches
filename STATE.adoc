@@ -1,5 +1,17 @@
 = STATE — cross-session log
 
+== 2026-12-15 — toolchain v4.35.0 → v4.37.0 (weekly track-lean bot)
+
+* Gates on v4.37.0, verbatim:
++
+----
+$ lake build
+Build completed successfully (37 jobs).
+$ grep -rnw sorry Marches/ Marches.lean  # empty
+$ lake env lean Marches/BadGadget.lean
+[(false, false), (true, true), (false, false), (true, true)]
+----
+
 == 2026-12-07 — Lean leg receipt retaken at the new tropical-types pin
 
 * hyperpolymath/marches#61 re-pinned tropical-types from `168f09d` to
