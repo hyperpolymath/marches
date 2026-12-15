@@ -3,6 +3,7 @@
 # Docs: https://gh.io/actions-lockfile
 version: 'v0.0.3'
 workflows:
+    '.github/workflows/ci-gate.yml': []
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
         - 'leanprover/lean-action@v1.7.1'
