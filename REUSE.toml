@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MPL-2.0
+version = 1
+SPDX-PackageName = "marches"
+SPDX-PackageSupplier = "Jonathan D.A. Jewell (hyperpolymath)"
+SPDX-PackageDownloadLocation = "https://github.com/hyperpolymath/marches"
+
+# Default: code, proofs, scripts and configuration are MPL-2.0.
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Jonathan D.A. Jewell (hyperpolymath)"
+SPDX-License-Identifier = "MPL-2.0"
+
+# Prose and documentation are CC-BY-SA-4.0; override so prose files do
+# not also carry the MPL-2.0 default.
+[[annotations]]
+path = ["**/*.adoc", "**/*.md"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Jonathan D.A. Jewell (hyperpolymath)"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
